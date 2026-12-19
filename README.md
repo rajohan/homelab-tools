@@ -18,7 +18,7 @@ docker compose up -d
 docker compose logs --tail 100 shlink
 ```
 
-The existing direnv shell hook loads `.envrc`. Its project-local Python helper reads only `HOMELAB_TOOLS_DB_SHLINK_PASSWORD`, `HOMELAB_TOOLS_SHLINK_API_KEY`, and `HOMELAB_TOOLS_VALKEY_PASSWORD` from Doppler `rajohan/apps_homelab_tools`. The stack-scoped read token remains at `/etc/doppler/rajohan-apps_homelab_tools.token`; no token or exported secret file belongs in this repository. Do not publish `docker compose config` or container environment output: those can contain resolved credentials.
+When direnv loads `.envrc`, it runs `homelab-host stack tools environment shell`. This Rust command reads only `HOMELAB_TOOLS_DB_SHLINK_PASSWORD`, `HOMELAB_TOOLS_SHLINK_API_KEY`, and `HOMELAB_TOOLS_VALKEY_PASSWORD` from Doppler `rajohan/apps_homelab_tools`. The stack-scoped read token remains at `/etc/doppler/rajohan-apps_homelab_tools.token`; no token or exported secret file belongs in this repository. Do not publish `docker compose config` or container environment output: those can contain resolved credentials.
 
 `homelab-tools.service` loads fresh Doppler values on startup. Docker restart policies recover existing containers independently of Doppler. Deployments use Doppler's encrypted fallback if retrieval is unavailable; they fail closed if neither source is usable. Image references are pinned by digest; update them deliberately, then pull/recreate the affected service. No custom images are used. IT-Tools has a checksum-guarded startup correction for its ASCII font URL; see `apps/it-tools/README.md` before updating it.
 
@@ -62,7 +62,7 @@ direct references to canonical `rajohan/prd` values; its read-only token cannot
 read `prd` or another app config. Native application variable names are mapped
 in `.env` files and do not need to match the Doppler names.
 
-The project-local loader uses the official Doppler CLI encrypted fallback at
+`homelab-host` uses the Doppler CLI's encrypted fallback at
 `/var/lib/homelab-app-secrets/apps_homelab_tools/doppler.encrypted.json`. The deployment
 user alone can read this cache. The token remains outside the project; neither
 plaintext exports nor a project-local `.secrets` folder are created. After a
