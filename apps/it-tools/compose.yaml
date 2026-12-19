@@ -2,13 +2,32 @@ services:
     it-tools:
         image: ghcr.io/sharevb/it-tools:2026.11.22@sha256:bcbb29086ca71f1ff23c7dc061f8c9b6e50f1267b4dc704327bb29ba55a8b87d
         restart: unless-stopped
-        mem_limit: "128m"
+        networks:
+            - apps
+        ports:
+            - 10.77.20.2:18101:8080
+            - "[fde7:3c56:e387:20::2]:18101:8080"
+        volumes:
+            - ./auth-cache-sharevb.conf:/etc/nginx/templates/default.conf.template:ro
+        mem_limit: 128m
         pids_limit: 128
         security_opt:
             - no-new-privileges:true
         healthcheck:
-            test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+            test:
+                - CMD
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1:8080/
             interval: 30s
             timeout: 5s
             retries: 3
             start_period: 30s
+        logging:
+            driver: journald
+            options:
+                tag: homelab:homelab-tools:it-tools
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14

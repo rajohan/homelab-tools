@@ -2,7 +2,40 @@ services:
     shlink:
         image: docker.io/shlinkio/shlink:5.2.0@sha256:1e5a53b911e94bb2d9d54e0646b49ef2b26ed32d6a720aabf1fbd710f299d584
         restart: unless-stopped
-        mem_limit: "1g"
+        networks:
+            - apps
+            - cache
+        ports:
+            - 10.77.20.2:18102:8080
+            - "[fde7:3c56:e387:20::2]:18102:8080"
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        env_file:
+            - .env
+        volumes:
+            - ./database-tls.global.php:/etc/shlink/config/autoload/zz-database-tls.global.php:ro
+        mem_limit: 1g
         pids_limit: 128
         security_opt:
             - no-new-privileges:true
+        healthcheck:
+            test:
+                - CMD
+                - curl
+                - --fail
+                - --silent
+                - --max-time
+                - "4"
+                - http://127.0.0.1:8080/rest/health
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 90s
+        logging:
+            driver: journald
+            options:
+                tag: homelab:homelab-tools:shlink
+        depends_on:
+            valkey-shlink:
+                condition: service_healthy

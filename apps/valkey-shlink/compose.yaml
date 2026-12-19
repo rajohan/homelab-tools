@@ -2,7 +2,35 @@ services:
     valkey-shlink:
         image: docker.io/valkey/valkey:9.2.2@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
         restart: unless-stopped
-        mem_limit: "128m"
+        networks:
+            - cache
+        env_file:
+            - .env
+        entrypoint: null
+        command:
+            - /bin/sh
+            - /usr/local/bin/homelab-valkey-start
+        volumes:
+            - ./start.sh:/usr/local/bin/homelab-valkey-start:ro
+            - ./valkey.conf:/config/valkey.conf:ro
+        tmpfs:
+            - /data:rw,nosuid,size=16m
+        mem_limit: 128m
         pids_limit: 64
         security_opt:
             - no-new-privileges:true
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - REDISCLI_AUTH="$${REDIS_PASSWORD}" valkey-cli --no-auth-warning ping | grep
+                  -qx PONG
+            interval: 10s
+            timeout: 5s
+            retries: 5
+        logging:
+            driver: journald
+            options:
+                tag: homelab:homelab-tools:valkey-shlink
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14

@@ -1,7 +1,6 @@
-.env
-.env.*
-!.env.example
-compose.override.y*ml
-compose.private.y*ml
-*.pem
-*.key
+.direnv/
+# Root-local overrides stay private; per-app .env templates belong in Git.
+/.env
+data/
+__pycache__/
+*.pyc

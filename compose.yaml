@@ -1,7 +1,18 @@
 name: homelab-tools
 include:
-    - apps/it-tools/compose.yaml
     - apps/openspeedtest/compose.yaml
+    - apps/it-tools/compose.yaml
     - apps/shlink/compose.yaml
     - apps/shlink-web/compose.yaml
     - apps/valkey-shlink/compose.yaml
+networks:
+    apps:
+        ipam:
+            config:
+                - subnet: 172.28.20.0/24
+    cache:
+        ipam:
+            config:
+                - subnet: 172.20.0.0/16
+                  gateway: 172.20.0.1
+        internal: true

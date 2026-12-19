@@ -1,23 +1,42 @@
 services:
     openspeedtest:
+        volumes:
+            - type: volume
+              source: existing_openspeedtest_logs
+              target: /var/log/letsencrypt
+              volume:
+                  nocopy: true
         image: docker.io/openspeedtest/latest:v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
         restart: unless-stopped
-        mem_limit: "512m"
+        networks:
+            - apps
+        ports:
+            - 10.77.20.2:18100:3000
+            - "[fde7:3c56:e387:20::2]:18100:3000"
+        mem_limit: 512m
         pids_limit: 128
         security_opt:
             - no-new-privileges:true
         healthcheck:
-            test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+            test:
+                - CMD
+                - wget
+                - -q
+                - --spider
+                - http://127.0.0.1:3000/
             interval: 30s
             timeout: 5s
             retries: 3
             start_period: 30s
-        volumes:
-            - type: volume
-              source: openspeedtest-logs
-              target: /var/log/letsencrypt
-              volume:
-                  nocopy: true
+        logging:
+            driver: journald
+            options:
+                tag: homelab:homelab-tools:openspeedtest
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
 
 volumes:
-    openspeedtest-logs: {}
+    existing_openspeedtest_logs:
+        external: true
+        name: 7bab81caa2f896e22b7e62387e52395f64e6f6a92478a58554b72ddd452861e8
