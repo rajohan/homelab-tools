@@ -35,6 +35,18 @@ When direnv loads `.envrc`, it runs `homelab-host stack tools environment shell`
 
 All project files are editable in the Homelab code-server workspace. Saving Compose does not automatically restart services.
 
+## Compose style
+
+Use four spaces and LF in both Homelab stacks. Start each service with the pinned
+image, runtime and dependencies. Follow with environment, command, networking,
+storage, permissions and resource limits. Put health checks and logging last.
+Use long port mappings with explicit host addresses and quote published ports.
+Keep commands and order-sensitive lists intact.
+
+Check whitespace with `bun --no-env-file fmt --no-script --check compose.yaml "apps/*/compose.yaml"`.
+For formatting changes, compare `docker compose config --hash '*'` before and
+after in the same directory with the same environment.
+
 ## Git
 
 The complete nonsecret project is published at

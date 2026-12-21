@@ -2,23 +2,32 @@ services:
     shlink:
         image: docker.io/shlinkio/shlink:5.2.1@sha256:541d6ac3d3465e82588b716a48b3aa0d43ae5fec7c8b01ec78e8b185bef651f1
         restart: unless-stopped
+        depends_on:
+            valkey-shlink:
+                condition: service_healthy
+        env_file:
+            - .env
         networks:
             - apps
             - cache
-        ports:
-            - 10.77.20.2:18102:8080
-            - "[fde7:3c56:e387:20::2]:18102:8080"
         dns:
             - 10.77.10.14
             - fde7:3c56:e387:10::14
-        env_file:
-            - .env
+        ports:
+            - host_ip: 10.77.20.2
+              target: 8080
+              published: "18102"
+              protocol: tcp
+            - host_ip: fde7:3c56:e387:20::2
+              target: 8080
+              published: "18102"
+              protocol: tcp
         volumes:
             - ./database-tls.global.php:/etc/shlink/config/autoload/zz-database-tls.global.php:ro
-        mem_limit: 1g
-        pids_limit: 128
         security_opt:
             - no-new-privileges:true
+        mem_limit: 1g
+        pids_limit: 128
         healthcheck:
             test:
                 - CMD
@@ -36,6 +45,3 @@ services:
             driver: journald
             options:
                 tag: homelab:homelab-tools:shlink
-        depends_on:
-            valkey-shlink:
-                condition: service_healthy

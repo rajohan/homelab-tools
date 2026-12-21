@@ -4,15 +4,24 @@ services:
         restart: unless-stopped
         networks:
             - apps
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
         ports:
-            - 10.77.20.2:18101:8080
-            - "[fde7:3c56:e387:20::2]:18101:8080"
+            - host_ip: 10.77.20.2
+              target: 8080
+              published: "18101"
+              protocol: tcp
+            - host_ip: fde7:3c56:e387:20::2
+              target: 8080
+              published: "18101"
+              protocol: tcp
         volumes:
             - ./auth-cache-sharevb.conf:/etc/nginx/templates/default.conf.template:ro
-        mem_limit: 128m
-        pids_limit: 128
         security_opt:
             - no-new-privileges:true
+        mem_limit: 128m
+        pids_limit: 128
         healthcheck:
             test:
                 - CMD
@@ -28,6 +37,3 @@ services:
             driver: journald
             options:
                 tag: homelab:homelab-tools:it-tools
-        dns:
-            - 10.77.10.14
-            - fde7:3c56:e387:10::14

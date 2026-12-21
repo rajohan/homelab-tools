@@ -1,22 +1,31 @@
 services:
     openspeedtest:
+        image: docker.io/openspeedtest/latest:v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
+        restart: unless-stopped
+        networks:
+            - apps
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        ports:
+            - host_ip: 10.77.20.2
+              target: 3000
+              published: "18100"
+              protocol: tcp
+            - host_ip: fde7:3c56:e387:20::2
+              target: 3000
+              published: "18100"
+              protocol: tcp
         volumes:
             - type: volume
               source: existing_openspeedtest_logs
               target: /var/log/letsencrypt
               volume:
                   nocopy: true
-        image: docker.io/openspeedtest/latest:v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
-        restart: unless-stopped
-        networks:
-            - apps
-        ports:
-            - 10.77.20.2:18100:3000
-            - "[fde7:3c56:e387:20::2]:18100:3000"
-        mem_limit: 512m
-        pids_limit: 128
         security_opt:
             - no-new-privileges:true
+        mem_limit: 512m
+        pids_limit: 128
         healthcheck:
             test:
                 - CMD
@@ -32,9 +41,6 @@ services:
             driver: journald
             options:
                 tag: homelab:homelab-tools:openspeedtest
-        dns:
-            - 10.77.10.14
-            - fde7:3c56:e387:10::14
 
 volumes:
     existing_openspeedtest_logs:
