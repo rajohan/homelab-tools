@@ -2,17 +2,26 @@ services:
     shlink-web:
         image: docker.io/shlinkio/shlink-web-client:4.9.1@sha256:732c291bcc099d6ff51038bcfba374be87494fa2916683a44d3135ea57cbe935
         restart: unless-stopped
-        networks:
-            - apps
-        ports:
-            - 10.77.20.2:18103:8080
-            - "[fde7:3c56:e387:20::2]:18103:8080"
         env_file:
             - .env
-        mem_limit: 128m
-        pids_limit: 128
+        networks:
+            - apps
+        dns:
+            - 10.77.10.14
+            - fde7:3c56:e387:10::14
+        ports:
+            - host_ip: 10.77.20.2
+              target: 8080
+              published: "18103"
+              protocol: tcp
+            - host_ip: fde7:3c56:e387:20::2
+              target: 8080
+              published: "18103"
+              protocol: tcp
         security_opt:
             - no-new-privileges:true
+        mem_limit: 128m
+        pids_limit: 128
         healthcheck:
             test:
                 - CMD
@@ -28,6 +37,3 @@ services:
             driver: journald
             options:
                 tag: homelab:homelab-tools:shlink-web
-        dns:
-            - 10.77.10.14
-            - fde7:3c56:e387:10::14
